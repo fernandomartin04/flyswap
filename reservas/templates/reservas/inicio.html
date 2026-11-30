@@ -66,17 +66,17 @@
                         <small style="color:#64748b;">{{ r.aerolinea }} · Asiento {{ r.asiento }}</small>
                     </td>
                     <td><strong>{{ r.origen }} &rarr; {{ r.destino }}</strong></td>
-                    <td>{{ r.fecha_salida|date:"d/m/Y H:i" }}</td>
+                    <td>{{ r.fecha_salida }}</td>
                     <td>{{ r.vendedor }}</td>
-                    <td><span class="precio-tachado">{{ r.precio_original }} €</span></td>
+                    <td><span class="precio-tachado">{{ r.precio_original|floatformat:2 }} €</span></td>
                     <td>
-                        {{ r.precio_cesion }} € + {{ r.precio_cambio_nombre }} €<br>
+                        {{ r.precio_cesion|floatformat:2 }} € + {{ r.precio_cambio_nombre|floatformat:2 }} €<br>
                         <small style="color:#64748b;">(tasa cambio nombre)</small>
                     </td>
                     <td>
-                        <strong style="font-size:1.05rem; color:#0284c7;">{{ r.precio_total }} €</strong><br>
+                        <strong style="font-size:1.05rem; color:#0284c7;">{{ r.precio_total|floatformat:2 }} €</strong><br>
                         {% if r.ahorro > 0 %}
-                            <span class="badge-ahorro">Ahorras {{ r.ahorro }} €</span>
+                            <span class="badge-ahorro">Ahorras {{ r.ahorro|floatformat:2 }} €</span>
                         {% endif %}
                     </td>
                     <td>
@@ -90,4 +90,56 @@
         <p style="color:#64748b; margin-top:16px;">No se han encontrado reservas disponibles con esos criterios.</p>
     {% endif %}
 </div>
+
+{% if user.is_authenticated %}
+<div class="card">
+    <h3 style="margin-bottom:4px;">Reservas recomendadas para ti (Neo4j)</h3>
+    <p style="color:#64748b; font-size:0.9rem; margin-top:0;">
+        Sugerencias personalizadas generadas con consultas Cypher a partir de tus intereses y los de otros usuarios con gustos similares.
+    </p>
+
+    {% if not neo4j_disponible %}
+        <p style="color:#b91c1c; font-size:0.9rem;">
+            El motor de recomendaciones (Neo4j) no está disponible en este momento.
+        </p>
+    {% elif recomendaciones %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Vuelo / Trayecto</th>
+                    <th>Fecha Salida</th>
+                    <th>Total Comprador</th>
+                    <th>Motivo (Grafo Neo4j)</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in recomendaciones %}
+                <tr>
+                    <td>
+                        <strong>{{ rec.reserva.vuelo.origen }} &rarr; {{ rec.reserva.vuelo.destino }}</strong><br>
+                        <small style="color:#64748b;">{{ rec.reserva.vuelo.codigo_vuelo }} · {{ rec.reserva.vuelo.aerolinea }} · Asiento {{ rec.reserva.asiento }}</small>
+                    </td>
+                    <td>{{ rec.reserva.vuelo.fecha_salida|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <strong style="color:#0284c7;">{{ rec.reserva.precio_total_comprador }} €</strong>
+                        {% if rec.reserva.ahorro_comprador > 0 %}
+                            <br><span class="badge-ahorro">Ahorras {{ rec.reserva.ahorro_comprador }} €</span>
+                        {% endif %}
+                    </td>
+                    <td><small style="color:#334155;">{{ rec.motivo }}</small></td>
+                    <td>
+                        <a href="{% url 'detalle_reserva' rec.reserva.id %}" class="btn">Ver / Comprar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color:#64748b; margin-top:12px;">
+            Todavía no tenemos recomendaciones personalizadas para tu cuenta. Busca algún destino o visita varias reservas para entrenar el grafo.
+        </p>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}

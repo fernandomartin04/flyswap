@@ -1,0 +1,118 @@
+{% extends 'reservas/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Estadísticas y Actividad de la Plataforma (MongoDB)</h2>
+    <p style="color:#475569; margin-top:4px;">
+        Panel alimentado en tiempo real desde la colección documental <code>flyswap_logs.eventos</code> mediante consultas de agregación (<code>aggregate</code>).
+    </p>
+</div>
+
+{% if not stats.disponible %}
+    <div class="alert alert-error">
+        MongoDB no está disponible en este momento. Comprueba que el contenedor <code>flyswap_mongo</code> está en ejecución.
+    </div>
+{% else %}
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-bottom:20px;">
+        <div class="card" style="margin-bottom:0;">
+            <h3>Top destinos más buscados</h3>
+            {% if stats.top_destinos_buscados %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Destino</th>
+                            <th>Búsquedas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stats.top_destinos_buscados %}
+                        <tr>
+                            <td><strong>{{ item.destino }}</strong></td>
+                            <td>{{ item.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#64748b;">Aún no hay búsquedas con destino registradas.</p>
+            {% endif %}
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+            <h3>Top destinos más vistos</h3>
+            {% if stats.top_destinos_vistos %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Destino</th>
+                            <th>Visitas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stats.top_destinos_vistos %}
+                        <tr>
+                            <td><strong>{{ item.destino }}</strong></td>
+                            <td>{{ item.total }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#64748b;">Aún no hay visitas a reservas registradas.</p>
+            {% endif %}
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+            <h3>Eventos por tipo ({{ stats.total_eventos }} totales)</h3>
+            {% if stats.eventos_por_tipo %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo de acción</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stats.eventos_por_tipo %}
+                        <tr>
+                            <td>{{ item.etiqueta }}</td>
+                            <td><strong>{{ item.total }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color:#64748b;">No hay eventos registrados todavía.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Últimos eventos registrados en tiempo real</h3>
+        {% if stats.ultimos_eventos %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Detalle del documento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in stats.ultimos_eventos %}
+                    <tr>
+                        <td>{{ ev.fecha|date:"d/m/Y H:i:s" }}</td>
+                        <td><strong>{{ ev.usuario }}</strong></td>
+                        <td>{{ ev.etiqueta }}</td>
+                        <td>{{ ev.resumen }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color:#64748b;">No hay actividad registrada aún.</p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

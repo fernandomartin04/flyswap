@@ -152,6 +152,7 @@
             <a href="{% url 'inicio' %}" class="brand">✈️ FlySwap</a>
             <nav class="nav-links">
                 <a href="{% url 'inicio' %}">Buscar Reservas</a>
+                <a href="{% url 'estadisticas' %}">Estadísticas</a>
                 {% if user.is_authenticated %}
                     <a href="{% url 'publicar_reserva' %}">Publicar Reserva</a>
                     <a href="{% url 'historial_usuario' %}">Mi Historial</a>

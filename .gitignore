@@ -11,8 +11,9 @@ venv/
 # Si alguno desplegaramos en local se crearia esta carpeta y no conviene subir los datos
 datos_sql/
 
-# Copias de seguridad y presentaciones sueltas
+# Copias de seguridad, zips y presentaciones sueltas
 *.bak
 *.odp
 *.pptx
+*.zip
 Presentacion_*.pdf
